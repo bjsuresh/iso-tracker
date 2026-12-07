@@ -1,0 +1,45 @@
+{
+  "name": "iso-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "ng serve --open",
+    "tracker": "ng build && node tools/sync-agent.mjs --open",
+    "tracker:lan": "ng build && node tools/sync-agent.mjs --lan",
+    "agent": "node tools/sync-agent.mjs",
+    "start:lan": "ng serve --host 0.0.0.0",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "android:sync": "ng build && cap sync android",
+    "android:open": "ng build && cap sync android && cap open android",
+    "android:apk": "bash tools/build-apk.sh",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@ionic/angular": "^9.0.15",
+    "exceljs": "^4.4.0",
+    "ionicons": "^8.1.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.16.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@capacitor/cli": "^9.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2"
+  }
+}

@@ -1,0 +1,870 @@
+{
+ "kind": "iso-tracker-history",
+ "version": 1,
+ "projects": [
+  {
+   "id": "p-logbook",
+   "name": "SAMA Log Book",
+   "version": "4.4",
+   "enquiryNo": "",
+   "developedBy": "J.Suresh",
+   "color": "#7c3aed",
+   "active": true,
+   "monthlyTargetHours": 0,
+   "notes": ""
+  },
+  {
+   "id": "p-sama-mp",
+   "name": "SAMA Mobile App",
+   "version": "2.4",
+   "enquiryNo": "2",
+   "developedBy": "J.Suresh",
+   "color": "#2563eb",
+   "active": true,
+   "monthlyTargetHours": 0,
+   "notes": ""
+  },
+  {
+   "id": "p-website",
+   "name": "SAMA Website",
+   "version": "",
+   "enquiryNo": "",
+   "developedBy": "J.Suresh",
+   "color": "#0891b2",
+   "active": true,
+   "monthlyTargetHours": 0,
+   "notes": ""
+  },
+  {
+   "id": "p-web-reports",
+   "name": "Web Reports - NTAMC",
+   "version": "",
+   "enquiryNo": "1",
+   "developedBy": "J.Suresh",
+   "color": "#ea580c",
+   "active": false,
+   "monthlyTargetHours": 0,
+   "notes": ""
+  }
+ ],
+ "docs": [
+  {
+   "id": "imp-d-d-sama-website-nov-month-2026-xlsx",
+   "projectId": "p-website",
+   "projectName": "SAMA Website",
+   "projectLabel": "SAMA Website",
+   "version": "",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-11",
+   "periodTo": "2026-11",
+   "sheetStart": "2026-09",
+   "targetDevHours": 25.0,
+   "actualDevHours": 24.0,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "",
+     "responsibility": "J.Suresh",
+     "start": "2026-11-12",
+     "end": "2026-11-20",
+     "comment": "Website Forms Updated",
+     "weeks": {
+      "2026-11#2": "InProgress"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "J.Suresh , Vijay",
+     "start": "2026-11-21",
+     "end": "2026-11-24",
+     "comment": "",
+     "weeks": {
+      "2026-11#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA Website Nov Month 2026.xlsx",
+   "notes": "Month headers on the original sheet said Jun/Jul/Aug; read as Sep/Oct/Nov.",
+   "updatedAt": "2026-12-03T12:49:44"
+  },
+  {
+   "id": "imp-d-d-sama-mp-nov-month-2026-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "SAMA Mobile App, V – 2.4",
+   "version": "2.4",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-11",
+   "periodTo": "2026-11",
+   "sheetStart": "2026-09",
+   "targetDevHours": 90.0,
+   "actualDevHours": 90.0,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "New UI Changes & Security fixes 2.4",
+     "responsibility": "J.Suresh",
+     "start": "2026-11-05",
+     "end": "2026-11-23",
+     "comment": "Angular Upgrade, Securiity Audit",
+     "weeks": {
+      "2026-11#0": "InProgress",
+      "2026-11#1": "InProgress",
+      "2026-11#2": "Completed"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "J.Suresh",
+     "start": "2026-11-20",
+     "end": "2026-11-27",
+     "comment": "Build and Verficatin report",
+     "weeks": {
+      "2026-11#2": "InProgress",
+      "2026-11#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA MP Nov Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-12-03T12:44:01"
+  },
+  {
+   "id": "imp-d-d-logbook-nov-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V – 4.4",
+   "version": "4.4",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-11",
+   "periodTo": "2026-11",
+   "sheetStart": "2026-09",
+   "targetDevHours": 46.0,
+   "actualDevHours": 45.0,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.4",
+     "responsibility": "J.Suresh",
+     "start": "2026-11-01",
+     "end": "2026-11-07",
+     "comment": "",
+     "weeks": {
+      "2026-11#0": "Completed"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2026-11-08",
+     "end": "2026-11-11",
+     "comment": "",
+     "weeks": {
+      "2026-11#1": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook Nov Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-12-03T12:43:12"
+  },
+  {
+   "id": "imp-d-d-logbook-oct-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.4",
+   "version": "4.4",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-10",
+   "periodTo": "2026-10",
+   "sheetStart": "2026-09",
+   "targetDevHours": 150.5,
+   "actualDevHours": 145.13,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.9 to 4.3.0.14",
+     "responsibility": "J.Suresh",
+     "start": "2026-10-01",
+     "end": "2026-10-21",
+     "comment": "",
+     "weeks": {
+      "2026-10#0": "InProgress",
+      "2026-10#1": "InProgress",
+      "2026-10#2": "Completed"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2026-10-21",
+     "end": "2026-10-31",
+     "comment": "",
+     "weeks": {
+      "2026-10#2": "InProgress",
+      "2026-10#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook Oct Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-11-02T14:44:05"
+  },
+  {
+   "id": "imp-d-d-sama-mp-september-month-2026-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "SAMA Mobile App, V - 2.4",
+   "version": "2.4",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-09",
+   "periodTo": "2026-09",
+   "sheetStart": "2026-09",
+   "targetDevHours": 112.0,
+   "actualDevHours": 120.6,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "New UI Changes V 2.3.0.31 to 2.3.0.61",
+     "responsibility": "J.Suresh",
+     "start": "2026-09-01",
+     "end": "2026-09-21",
+     "comment": "",
+     "weeks": {
+      "2026-09#0": "InProgress",
+      "2026-09#1": "InProgress",
+      "2026-09#2": "Completed"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2026-09-21",
+     "end": "2026-09-30",
+     "comment": "",
+     "weeks": {
+      "2026-09#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA MP September Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-11-02T14:37:44"
+  },
+  {
+   "id": "imp-d-d-sama-website-aug-month-2026-xlsx",
+   "projectId": "p-website",
+   "projectName": "SAMA Website",
+   "projectLabel": "SAMA Website",
+   "version": "",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-08",
+   "periodTo": "2026-08",
+   "sheetStart": "2026-06",
+   "targetDevHours": 60.0,
+   "actualDevHours": 58.0,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "",
+     "responsibility": "J.Suresh",
+     "start": "2026-07-15",
+     "end": "2026-08-21",
+     "comment": "Website new UI updated",
+     "weeks": {
+      "2026-07#3": "InProgress",
+      "2026-08#0": "InProgress",
+      "2026-08#1": "InProgress"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Vijay",
+     "start": "2026-08-15",
+     "end": "2026-08-21",
+     "comment": "",
+     "weeks": {
+      "2026-08#2": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA Website Aug Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-09-01T11:10:01"
+  },
+  {
+   "id": "imp-d-d-sama-mp-jun-jul-month-2026-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "SAMA Mobile App, V - 2.3.0.31 to 2.3.0.61",
+   "version": "2.3.0.31",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-06",
+   "periodTo": "2026-07",
+   "sheetStart": "2026-06",
+   "targetDevHours": 150.0,
+   "actualDevHours": 158.96,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "New UI Changes V 2.3.0.31 to 2.3.0.61",
+     "responsibility": "J.Suresh",
+     "start": "2026-06-01",
+     "end": "2026-07-28",
+     "comment": "",
+     "weeks": {
+      "2026-06#0": "InProgress",
+      "2026-06#1": "InProgress",
+      "2026-06#2": "Completed",
+      "2026-06#3": "InProgress",
+      "2026-07#3": "InProgress"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh, Meyyappan",
+     "start": "2026-06-27",
+     "end": "2026-07-07",
+     "comment": "",
+     "weeks": {
+      "2026-07#0": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA MP Jun Jul Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-11-02T14:51:53"
+  },
+  {
+   "id": "imp-d-d-logbook-jun-jul-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.3.0.9 to 4.3.0.14",
+   "version": "4.3.0.9",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-06",
+   "periodTo": "2026-07",
+   "sheetStart": "2026-06",
+   "targetDevHours": 150.0,
+   "actualDevHours": 143.13,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.9 to 4.3.0.14",
+     "responsibility": "J.Suresh",
+     "start": "2026-06-22",
+     "end": "2026-07-21",
+     "comment": "",
+     "weeks": {
+      "2026-06#3": "InProgress",
+      "2026-07#0": "InProgress"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh, Meyyappan",
+     "start": "2026-07-08",
+     "end": "2026-07-18",
+     "comment": "",
+     "weeks": {
+      "2026-07#1": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook JUN JUL Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-08-06T16:13:26"
+  },
+  {
+   "id": "imp-d-d-2-3-0-25-sama-mobile-app-may-month-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "SAMA Mobile App, V - 2.3.0.25",
+   "version": "2.3.0.25",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-05",
+   "periodTo": "2026-05",
+   "sheetStart": "2026-05",
+   "targetDevHours": 5.0,
+   "actualDevHours": 15.45,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Bug Fixes V-2.3.0.25",
+     "responsibility": "J.Suresh",
+     "start": "2026-05-21",
+     "end": "2026-05-23",
+     "comment": "",
+     "weeks": {
+      "2026-05#2": "InProgress",
+      "2026-05#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D 2.3.0.25 SAMA Mobile App May month.xlsx",
+   "notes": "",
+   "updatedAt": "2026-06-10T12:13:29"
+  },
+  {
+   "id": "imp-d-d-sama-mobile-app-apr-may-month-2026-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "New SAMA Mobile App, V - 2.3.0.31 to 2.3.0.61",
+   "version": "2.3.0.31",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-05",
+   "sheetStart": "2026-04",
+   "targetDevHours": 150.0,
+   "actualDevHours": 158.96,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "New Changes UI -V 2.3.0.31 to 2.3.0.61",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-02",
+     "end": "2026-05-23",
+     "comment": "",
+     "weeks": {
+      "2026-04#0": "InProgress",
+      "2026-05#0": "InProgress",
+      "2026-05#1": "InProgress",
+      "2026-05#2": "InProgress",
+      "2026-05#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA Mobile App APR MAY Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-08-06T10:36:07"
+  },
+  {
+   "id": "imp-d-d-logbook-apr-may-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.3.0.0 to 4.3.0.3",
+   "version": "4.3.0.0",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-05",
+   "sheetStart": "2026-04",
+   "targetDevHours": 120.0,
+   "actualDevHours": 123.33,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.0 to 4.3.0.3",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-01",
+     "end": "2026-05-03",
+     "comment": "",
+     "weeks": {
+      "2026-04#0": "InProgress",
+      "2026-04#1": "InProgress",
+      "2026-04#2": "InProgress",
+      "2026-04#3": "InProgress",
+      "2026-05#0": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook APR MAY Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-08-06T10:36:57"
+  },
+  {
+   "id": "imp-d-d-sama-mobile-app-version-2-3-0-1-apr-month-2026-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "SAMA Mobile App, V - 2.3.0.1",
+   "version": "2.3.0.1",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-04",
+   "sheetStart": "2026-04",
+   "targetDevHours": 5.0,
+   "actualDevHours": 8.15,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Bug Fixes V-2.3.0.1",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-03",
+     "end": "2026-04-05",
+     "comment": "",
+     "weeks": {
+      "2026-04#0": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D SAMA Mobile App version 2.3.0.1 APR Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-06-10T11:02:43"
+  },
+  {
+   "id": "imp-d-d-logbook-version-4-3-0-1-apr-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.3.0.1",
+   "version": "4.3.0.1",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-04",
+   "sheetStart": "2026-04",
+   "targetDevHours": 30.0,
+   "actualDevHours": 52.63,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.1",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-09",
+     "end": "2026-04-17",
+     "comment": "",
+     "weeks": {
+      "2026-04#1": "InProgress",
+      "2026-04#2": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook version 4.3.0.1 APR Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-06-10T10:48:57"
+  },
+  {
+   "id": "imp-d-d-logbook-version-4-3-0-2-apr-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.3.0.2",
+   "version": "4.3.0.2",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-04",
+   "sheetStart": "2026-04",
+   "targetDevHours": 30.0,
+   "actualDevHours": 32.4,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.2",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-17",
+     "end": "2026-04-25",
+     "comment": "",
+     "weeks": {
+      "2026-04#2": "InProgress",
+      "2026-04#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook version 4.3.0.2  APR Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-06-10T10:49:28"
+  },
+  {
+   "id": "imp-d-d-logbook-version-4-3-0-3-apr-month-2026-xlsx",
+   "projectId": "p-logbook",
+   "projectName": "SAMA Log Book",
+   "projectLabel": "SAMA Log Book, V - 4.3.0.3",
+   "version": "4.3.0.3",
+   "enquiryNo": "",
+   "receiptDate": "",
+   "developedBy": "J.Suresh",
+   "periodFrom": "2026-04",
+   "periodTo": "2026-04",
+   "sheetStart": "2026-04",
+   "targetDevHours": 30.0,
+   "actualDevHours": 23.61,
+   "targetTestHours": 0.0,
+   "actualTestHours": 0.0,
+   "rows": [
+    {
+     "activity": "Program development",
+     "detail": "Log Book UI Changes V-4.3.0.3",
+     "responsibility": "J.Suresh",
+     "start": "2026-04-25",
+     "end": "2026-05-03",
+     "comment": "",
+     "weeks": {
+      "2026-04#3": "Completed"
+     }
+    }
+   ],
+   "preparedBy": "",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "D&D Logbook version 4.3.0.3 APR Month 2026.xlsx",
+   "notes": "",
+   "updatedAt": "2026-06-10T10:50:10"
+  },
+  {
+   "id": "imp-web-reports-suresh-jul-aug-months-xlsx",
+   "projectId": "p-web-reports",
+   "projectName": "Web Reports - NTAMC",
+   "projectLabel": "1 / Web Reports -NTAMC",
+   "version": "",
+   "enquiryNo": "1",
+   "receiptDate": "",
+   "developedBy": "Suresh, Velu Tharuman. Pallavarajan",
+   "periodFrom": "2025-07",
+   "periodTo": "2025-08",
+   "sheetStart": "2025-07",
+   "targetDevHours": 0,
+   "actualDevHours": 0,
+   "targetTestHours": 0,
+   "actualTestHours": 0,
+   "rows": [
+    {
+     "activity": "Strawman paper (Design input review)",
+     "detail": "",
+     "responsibility": "Subramaniam,Muniprasad",
+     "start": "2024-05-20",
+     "end": "2024-05-21",
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Flow chart preparation",
+     "detail": "",
+     "responsibility": "Jenisha , Pallavarajan",
+     "start": null,
+     "end": null,
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Program development",
+     "detail": "",
+     "responsibility": "Pallavarajan,Suresh, Velu",
+     "start": "2024-12-01",
+     "end": "2025-08-20",
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Design changes",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2025-07-19",
+     "end": "2025-08-14",
+     "comment": "",
+     "weeks": {
+      "2025-07#3": "Dark theme UI Implementation"
+     }
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh, Gopi, Velu",
+     "start": "2025-07-03",
+     "end": "2025-07-31",
+     "comment": "",
+     "weeks": {
+      "2025-07#0": "Hierarchy Filters and Configuration Page",
+      "2025-07#2": "Dashboards and Charts testing"
+     }
+    }
+   ],
+   "preparedBy": "Pallavarajan,Suresh",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "Web_Reports_Suresh_Jul,Aug_Months.xlsx",
+   "notes": "2025 form. Target date 2025-07-31, duration 1 Month.",
+   "updatedAt": "2025-09-18T14:41:19"
+  },
+  {
+   "id": "imp-mobileapp-suresh-aug-month-xlsx",
+   "projectId": "p-sama-mp",
+   "projectName": "SAMA Mobile App",
+   "projectLabel": "2 / Mobile App (SAMA MP 1 &2 , HPCL, AGCL)",
+   "version": "",
+   "enquiryNo": "2",
+   "receiptDate": "",
+   "developedBy": "Suresh",
+   "periodFrom": "2025-08",
+   "periodTo": "2025-08",
+   "sheetStart": "2025-07",
+   "targetDevHours": 0,
+   "actualDevHours": 0,
+   "targetTestHours": 0,
+   "actualTestHours": 0,
+   "rows": [
+    {
+     "activity": "Strawman paper (Design input review)",
+     "detail": "",
+     "responsibility": "Subramaniam,Muniprasad",
+     "start": null,
+     "end": null,
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Flow chart preparation",
+     "detail": "",
+     "responsibility": "Vijay",
+     "start": null,
+     "end": null,
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Program development",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2025-08-01",
+     "end": "2025-08-30",
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Design changes",
+     "detail": "",
+     "responsibility": "Suresh",
+     "start": "2025-08-01",
+     "end": "2025-08-30",
+     "comment": "",
+     "weeks": {}
+    },
+    {
+     "activity": "Design validation including testing",
+     "detail": "",
+     "responsibility": "Suresh, Vijay",
+     "start": "2025-08-20",
+     "end": "2025-08-31",
+     "comment": "",
+     "weeks": {
+      "2025-08#1": "Target Level Update in Android for SAMA MP Apk1&2, HPCL Apk. AGCL Apk"
+     }
+    }
+   ],
+   "preparedBy": "Pallavarajan,Suresh",
+   "approvedBy": "",
+   "status": "Submitted",
+   "source": "imported",
+   "fileName": "MobileApp_Suresh_Aug Month.xlsx",
+   "notes": "2025 form. Target date 2025-08-31, duration 1 Month.",
+   "updatedAt": "2025-09-18T15:01:15"
+  }
+ ]
+}
