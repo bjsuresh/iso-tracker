@@ -1,8 +1,46 @@
 import { computed, Injectable, signal } from '@angular/core';
+import type { Change, RecordKind, ServerChange } from '../../../shared/cloud-api';
 import { kvGet, kvSet } from './kv';
 import { AppState, DEFAULT_SETTINGS, emptyState, IsoDoc, Project, Settings, uid, Work } from './models';
 
 const KEY = 'state';
+const CLOUD_KEY = 'cloud';
+/** The time given to records with no time of their own, so any dated change wins over them. */
+const EPOCH = new Date(0).toISOString();
+
+/** Settings that cloud sync keeps the same on all devices. The rest (sync agent address, token, auto sync) stay per device. */
+const SHARED_SETTINGS = [
+  'developerName', 'company', 'formNo', 'dailyTargetHours', 'highlightUpdates', 'syncIdleMinutes', 'folderMap', 'lastSyncTo',
+] as const satisfies readonly (keyof Settings)[];
+
+/** This device's cloud sync account and what it still has to send. Kept apart from the data, and never in backups. */
+export interface CloudMeta {
+  url: string;
+  email: string;
+  /** Empty when signed out. */
+  token: string;
+  /** The last server seq this device has. */
+  cursor: number;
+  /** Records changed here and not yet on the server: "kind:id" -> when. */
+  dirty: Record<string, string>;
+  lastSyncAt: string;
+}
+
+export function emptyCloud(): CloudMeta {
+  return { url: '', email: '', token: '', cursor: 0, dirty: {}, lastSyncAt: '' };
+}
+
+const keyOf = (kind: RecordKind, id: string) => `${kind}:${id}`;
+
+/** A time as UTC ISO, the form the server keeps and compares; EPOCH when it is not a time. Times without a zone are local. */
+function isoTime(when: string | undefined): string {
+  const t = when ? Date.parse(when) : NaN;
+  return Number.isNaN(t) ? EPOCH : new Date(t).toISOString();
+}
+
+function sharedSettings(s: Settings): Partial<Settings> {
+  return Object.fromEntries(SHARED_SETTINGS.map((k) => [k, s[k]]));
+}
 
 /** A project that was being worked on when the app was made, with no ISO sheet yet. */
 const EXTRA_PROJECTS: Project[] = [
@@ -44,8 +82,13 @@ export class StoreService {
   readonly projectMap = computed(() => new Map(this.state().projects.map((p) => [p.id, p])));
   readonly syncDismissed = computed(() => new Set(this.state().syncDismissed ?? []));
 
+  readonly cloud = signal<CloudMeta>(emptyCloud());
+  private readonly localChangeListeners = new Set<() => void>();
+
   async init(): Promise<void> {
     try {
+      const cloud = await kvGet<CloudMeta>(CLOUD_KEY);
+      if (cloud) this.cloud.set({ ...emptyCloud(), ...cloud });
       const saved = await kvGet<AppState>(KEY);
       if (saved?.kind === 'iso-tracker') {
         this.state.set({ ...emptyState(), ...saved, settings: { ...DEFAULT_SETTINGS, ...saved.settings } });
@@ -71,7 +114,14 @@ export class StoreService {
   // ---- changes -------------------------------------------------------------
 
   private change(fn: (s: AppState) => AppState): void {
-    this.state.update(fn);
+    const prev = this.state();
+    const next = fn(prev);
+    this.state.set(next);
+    if (this.cloud().token) this.markChanged(prev, next);
+    this.saveSoon();
+  }
+
+  private saveSoon(): void {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => void this.flush(), 300);
   }
@@ -79,6 +129,158 @@ export class StoreService {
   async flush(): Promise<void> {
     clearTimeout(this.saveTimer);
     await kvSet(KEY, this.state());
+    await kvSet(CLOUD_KEY, this.cloud());
+  }
+
+  // ---- cloud sync ----------------------------------------------------------
+  // Every change goes through change(), which compares the state before and after: records
+  // are replaced, never changed in place, so a record that is not the same object changed.
+
+  /** Calls fn after each change made on this device while signed in to cloud sync. */
+  onLocalChange(fn: () => void): () => void {
+    this.localChangeListeners.add(fn);
+    return () => this.localChangeListeners.delete(fn);
+  }
+
+  private markChanged(prev: AppState, next: AppState): void {
+    const keys: string[] = [];
+    const diff = <T extends { id: string }>(kind: RecordKind, before: T[], after: T[]) => {
+      const old = new Map(before.map((x) => [x.id, x]));
+      const now = new Set<string>();
+      for (const x of after) {
+        now.add(x.id);
+        if (old.get(x.id) !== x) keys.push(keyOf(kind, x.id));
+      }
+      for (const id of old.keys()) if (!now.has(id)) keys.push(keyOf(kind, id));
+    };
+    diff('project', prev.projects, next.projects);
+    diff('work', prev.works, next.works);
+    diff('doc', prev.docs, next.docs);
+    if (JSON.stringify(sharedSettings(prev.settings)) !== JSON.stringify(sharedSettings(next.settings))) {
+      keys.push(keyOf('settings', 'main'));
+    }
+    const was = new Set(prev.syncDismissed ?? []);
+    const is = new Set(next.syncDismissed ?? []);
+    for (const k of is) if (!was.has(k)) keys.push(keyOf('dismissed', k));
+    for (const k of was) if (!is.has(k)) keys.push(keyOf('dismissed', k));
+    if (!keys.length) return;
+
+    const at = new Date().toISOString();
+    this.cloud.update((c) => ({ ...c, dirty: { ...c.dirty, ...Object.fromEntries(keys.map((k) => [k, at])) } }));
+    this.localChangeListeners.forEach((fn) => fn());
+  }
+
+  /** The record as it is on this device now, or undefined when it is not here (deleted). */
+  private record(kind: RecordKind, id: string): unknown {
+    const s = this.state();
+    switch (kind) {
+      case 'project': return s.projects.find((x) => x.id === id);
+      case 'work': return s.works.find((x) => x.id === id);
+      case 'doc': return s.docs.find((x) => x.id === id);
+      case 'settings': return sharedSettings(s.settings);
+      case 'dismissed': return (s.syncDismissed ?? []).includes(id) ? {} : undefined;
+    }
+  }
+
+  /** Changes waiting to be sent, at most limit of them. */
+  cloudOutbox(limit: number): Change[] {
+    return Object.entries(this.cloud().dirty)
+      .slice(0, limit)
+      .map(([key, when]) => {
+        const changedAt = isoTime(when);
+        const at = key.indexOf(':');
+        const kind = key.slice(0, at) as RecordKind;
+        const id = key.slice(at + 1);
+        const data = this.record(kind, id);
+        return data === undefined ? { kind, id, changedAt, deleted: true } : { kind, id, changedAt, deleted: false, data };
+      });
+  }
+
+  /**
+   * After a sync answer: forgets the sent changes (unless changed again meanwhile), then takes the
+   * server's changes, except where this device has a later change still to send.
+   */
+  cloudReceive(sent: Change[], changes: ServerChange[], cursor: number): void {
+    const dirty = { ...this.cloud().dirty };
+    for (const c of sent) if (isoTime(dirty[keyOf(c.kind, c.id)]) === c.changedAt) delete dirty[keyOf(c.kind, c.id)];
+
+    const s = this.state();
+    const projects = new Map(s.projects.map((x) => [x.id, x]));
+    const works = new Map(s.works.map((x) => [x.id, x]));
+    const docs = new Map(s.docs.map((x) => [x.id, x]));
+    const dismissed = new Set(s.syncDismissed ?? []);
+    let settings = s.settings;
+    let touched = false;
+
+    for (const c of changes) {
+      const key = keyOf(c.kind, c.id);
+      if (dirty[key] && isoTime(dirty[key]) > c.changedAt) continue;
+      delete dirty[key];
+      const data = c.data as { id?: unknown } | undefined;
+      if (!c.deleted && (typeof data !== 'object' || data === null)) continue;
+      touched = true;
+      const put = <T>(map: Map<string, T>) => (c.deleted ? map.delete(c.id) : map.set(c.id, { ...data, id: c.id } as T));
+      switch (c.kind) {
+        case 'project': put(projects); break;
+        case 'work': put(works); break;
+        case 'doc': put(docs); break;
+        case 'dismissed': c.deleted ? dismissed.delete(c.id) : dismissed.add(c.id); break;
+        case 'settings': {
+          if (c.deleted) break;
+          const remote = data as Partial<Settings>;
+          const pick = SHARED_SETTINGS.filter((k) => remote[k] !== undefined).map((k) => [k, remote[k]]);
+          settings = { ...settings, ...Object.fromEntries(pick) };
+          break;
+        }
+      }
+    }
+
+    if (touched) {
+      this.state.set({
+        ...s,
+        settings,
+        projects: [...projects.values()],
+        works: [...works.values()],
+        docs: [...docs.values()],
+        syncDismissed: [...dismissed],
+      });
+    }
+    this.cloud.update((c) => ({ ...c, dirty, cursor, lastSyncAt: new Date().toISOString() }));
+    this.saveSoon();
+  }
+
+  /**
+   * Starts cloud sync on this device after signing in. merge: every record here is sent; where
+   * the server has the same record the later change wins (records with no time of their own lose).
+   * replace: this device's data is dropped and the server's taken instead.
+   */
+  async cloudConnect(account: { url: string; email: string; token: string }, mode: 'merge' | 'replace'): Promise<void> {
+    const dirty: Record<string, string> = {};
+    if (mode === 'replace') {
+      const keep = this.state().settings;
+      this.state.set({
+        ...emptyState(),
+        settings: { ...DEFAULT_SETTINGS, syncUrl: keep.syncUrl, syncToken: keep.syncToken, autoSync: keep.autoSync },
+        historyLoaded: true,
+      });
+    } else {
+      const s = this.state();
+      // Times in the data may lack a time zone (imported sheets): keep them as UTC, like every change.
+      const when = (x: { updatedAt?: string }) => isoTime(x.updatedAt);
+      s.projects.forEach((x) => (dirty[keyOf('project', x.id)] = EPOCH));
+      s.works.forEach((x) => (dirty[keyOf('work', x.id)] = when(x)));
+      s.docs.forEach((x) => (dirty[keyOf('doc', x.id)] = when(x)));
+      (s.syncDismissed ?? []).forEach((k) => (dirty[keyOf('dismissed', k)] = EPOCH));
+      dirty[keyOf('settings', 'main')] = EPOCH;
+    }
+    this.cloud.set({ ...emptyCloud(), ...account, dirty });
+    await this.flush();
+  }
+
+  /** Stops cloud sync on this device. The data stays here; the address and email are kept to sign in again. */
+  async cloudDisconnect(): Promise<void> {
+    this.cloud.update((c) => ({ ...emptyCloud(), url: c.url, email: c.email }));
+    await this.flush();
   }
 
   updateSettings(patch: Partial<Settings>): void {

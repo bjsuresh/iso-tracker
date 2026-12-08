@@ -4,6 +4,7 @@ import {
 import { provideRouter, RouteReuseStrategy, withComponentInputBinding } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { routes } from './app.routes';
+import { CloudService } from './core/cloud.service';
 import { StoreService } from './core/store.service';
 
 export const appConfig: ApplicationConfig = {
@@ -13,6 +14,11 @@ export const appConfig: ApplicationConfig = {
     provideIonicAngular({ mode: 'md' }),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideRouter(routes, withComponentInputBinding()),
-    provideAppInitializer(() => inject(StoreService).init()),
+    provideAppInitializer(() => {
+      const store = inject(StoreService);
+      const cloud = inject(CloudService);
+      // Cloud sync starts after the data is loaded, without holding up the app.
+      return store.init().then(() => cloud.start());
+    }),
   ],
 };

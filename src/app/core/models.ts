@@ -160,3 +160,25 @@ export function uid(prefix = ''): string {
   const id = c?.randomUUID ? c.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
   return prefix + id;
 }
+
+/**
+ * The id of the work Sync makes from one day and project folder ("YYYY-MM-DD|folder"). The same on
+ * every device, so two devices that sync the same day make one work, not two, once cloud sync merges them.
+ */
+export function syncWorkId(key: string): string {
+  return `w-s-${hash53(key, 1)}${hash53(key, 2)}`;
+}
+
+/** cyrb53: a fast 53-bit string hash (not for secrets). */
+function hash53(s: string, seed: number): string {
+  let h1 = 0xdeadbeef ^ seed;
+  let h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}

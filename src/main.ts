@@ -6,6 +6,7 @@ import {
   folderOpenOutline, gridOutline, listOutline, printOutline, refreshOutline, saveOutline, searchOutline,
   settingsOutline, speedometerOutline, timeOutline, todayOutline, trashOutline, warningOutline, layersOutline,
   ellipsisVertical, alertCircleOutline, briefcaseOutline, flashOutline, syncOutline, pulseOutline,
+  logInOutline, logOutOutline, personAddOutline,
 } from 'ionicons/icons';
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
@@ -16,6 +17,7 @@ addIcons({
   folderOpenOutline, gridOutline, listOutline, printOutline, refreshOutline, saveOutline, searchOutline,
   settingsOutline, speedometerOutline, timeOutline, todayOutline, trashOutline, warningOutline, layersOutline,
   ellipsisVertical, alertCircleOutline, briefcaseOutline, flashOutline, syncOutline, pulseOutline,
+  logInOutline, logOutOutline, personAddOutline,
 });
 
 bootstrapApplication(App, appConfig).catch((err) => console.error(err));

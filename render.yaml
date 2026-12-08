@@ -1,0 +1,28 @@
+# Render Blueprint for the cloud sync server (server/). See server/README.md, "Deploy".
+# The database is a free Neon PostgreSQL: paste its connection string as DATABASE_URL.
+services:
+  - type: web
+    name: iso-tracker-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SIGNUP_CODE
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://bjsuresh.github.io,http://localhost:4200,http://localhost:4321

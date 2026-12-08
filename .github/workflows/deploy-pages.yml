@@ -5,6 +5,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Server-only changes don't change the site.
+    paths-ignore: ['server/**', 'render.yaml', '.github/workflows/server.yml']
   workflow_dispatch:
 
 permissions:

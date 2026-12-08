@@ -1,0 +1,4 @@
+node_modules/
+# Built-in development database (no DATABASE_URL)
+.data/
+.env

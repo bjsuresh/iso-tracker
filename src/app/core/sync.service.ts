@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { addDays, addMonths, round2, thisMonth, today } from './dates';
-import { Project, Work, WorkKind } from './models';
+import { Project, syncWorkId, Work, WorkKind } from './models';
 import { StoreService } from './store.service';
 
 /** Work the agent found for one project folder on one day. */
@@ -181,7 +181,7 @@ export class SyncService {
       if (r.item.folder !== '~') folderMap[r.item.folder] = r.projectId;
       const kind: WorkKind = r.activity === 'Design validation including testing' ? 'testing' : 'development';
       const base = r.existing ?? {
-        id: '',
+        id: syncWorkId(r.item.key),
         date: r.item.date,
         status: 'InProgress' as const,
         responsibility: s.developerName,

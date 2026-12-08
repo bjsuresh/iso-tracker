@@ -6,6 +6,8 @@ import {
   IonHeader, IonIcon, IonInput, IonItem, IonList, IonSelect, IonSelectOption, IonTitle, IonToggle, IonToolbar,
   ModalController, ToastController,
 } from '@ionic/angular';
+import { CloudService, normalizeUrl } from '../core/cloud.service';
+import { DEFAULT_CLOUD_URL } from '../core/cloud.config';
 import { SyncService } from '../core/sync.service';
 import { SyncModal } from './sync.modal';
 import { today } from '../core/dates';
@@ -24,6 +26,40 @@ import { StoreService } from '../core/store.service';
     <ion-header><ion-toolbar color="primary"><ion-title>Settings and backup</ion-title></ion-toolbar></ion-header>
     <ion-content>
       <div class="page narrow">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Cloud sync</ion-card-title>
+            <ion-card-subtitle>
+              Keeps the same works, projects, ISO docs and settings on all your devices: the phone app, this computer
+              and the public site. Sign in with the same account on each. The Sync from Claude Code address and token
+              stay per device.
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            @if (cloud.signedIn()) {
+              <div class="sync-status" [class.ok]="cloud.state() === 'ok'" [class.bad]="cloud.state() === 'error'">{{ cloudText() }}</div>
+              <div class="button-stack">
+                <ion-button expand="block" [disabled]="cloud.state() === 'syncing'" (click)="cloudSync()"><ion-icon slot="start" name="sync-outline" />Sync now</ion-button>
+                <ion-button expand="block" fill="outline" (click)="cloudSignOut()"><ion-icon slot="start" name="log-out-outline" />Sign out</ion-button>
+              </div>
+            } @else {
+              @if (cloud.error()) {
+                <div class="sync-status bad">{{ cloud.error() }}</div>
+              }
+              <ion-list lines="full" class="form-list">
+                <ion-item><ion-input label="Server address" labelPlacement="stacked" inputmode="url" placeholder="https://iso-tracker-api.onrender.com" [(ngModel)]="cloudUrl" /></ion-item>
+                <ion-item><ion-input type="email" label="Email" labelPlacement="stacked" autocomplete="username" [(ngModel)]="cloudEmail" /></ion-item>
+                <ion-item><ion-input type="password" label="Password" labelPlacement="stacked" autocomplete="current-password" [(ngModel)]="cloudPassword" /></ion-item>
+                <ion-item><ion-input label="Sign-up code (only to create the account)" labelPlacement="stacked" [(ngModel)]="cloudCode" /></ion-item>
+              </ion-list>
+              <div class="button-stack">
+                <ion-button expand="block" [disabled]="cloudBusy()" (click)="cloudSignIn(false)"><ion-icon slot="start" name="log-in-outline" />Sign in</ion-button>
+                <ion-button expand="block" fill="outline" [disabled]="cloudBusy()" (click)="cloudSignIn(true)"><ion-icon slot="start" name="person-add-outline" />Create account</ion-button>
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+
         <ion-card>
           <ion-card-header><ion-card-title>You and the form</ion-card-title></ion-card-header>
           <ion-card-content>
@@ -80,7 +116,14 @@ import { StoreService } from '../core/store.service';
         <ion-card>
           <ion-card-header>
             <ion-card-title>Backup</ion-card-title>
-            <ion-card-subtitle>Your data is kept only on this device ({{ counts() }}). Export a backup often, and use it to move data between the phone and the web app.</ion-card-subtitle>
+            <ion-card-subtitle>
+              @if (cloud.signedIn()) {
+                Your data is on this device and in the cloud ({{ counts() }}). Export a backup now and then.
+              } @else {
+                Your data is kept only on this device ({{ counts() }}). Export a backup often, and use it to move data
+                between the phone and the web app, or use cloud sync.
+              }
+            </ion-card-subtitle>
           </ion-card-header>
           <ion-card-content class="button-stack">
             <ion-button expand="block" (click)="backup()"><ion-icon slot="start" name="cloud-download-outline" />Export backup file</ion-button>
@@ -118,8 +161,24 @@ export class SettingsPage {
   private readonly exporter = inject(ExportService);
   private readonly alert = inject(AlertController);
   private readonly toast = inject(ToastController);
+  readonly cloud = inject(CloudService);
 
   readonly s = this.store.settings;
+  cloudUrl = this.store.cloud().url || DEFAULT_CLOUD_URL;
+  cloudEmail = this.store.cloud().email;
+  cloudPassword = '';
+  cloudCode = '';
+  readonly cloudBusy = signal(false);
+  readonly cloudText = computed(() => {
+    const c = this.store.cloud();
+    const who = `Signed in as ${c.email} on ${c.url.replace(/^https?:\/\//, '')}.`;
+    const waiting = this.cloud.pending() ? ` ${this.cloud.pending()} changes not sent yet.` : '';
+    switch (this.cloud.state()) {
+      case 'syncing': return `${who} Syncing…`;
+      case 'error': return `${who} Not synced: ${this.cloud.error()}${waiting}`;
+      default: return `${who} ${c.lastSyncAt ? `Last synced ${new Date(c.lastSyncAt).toLocaleString()}.` : 'Not synced yet.'}${waiting}`;
+    }
+  });
   readonly counts = computed(
     () => `${this.store.works().length} works, ${this.store.projects().length} projects, ${this.store.docs().length} ISO docs`,
   );
@@ -159,6 +218,67 @@ export class SettingsPage {
     this.set({ folderMap: rest });
   }
 
+  async cloudSignIn(create: boolean): Promise<void> {
+    const url = normalizeUrl(this.cloudUrl);
+    const email = this.cloudEmail.trim();
+    if (!url || !email || !this.cloudPassword) return this.say('Enter the server address, email and password.', 'warning');
+    if (create && !this.cloudCode.trim()) return this.say('Enter the sign-up code to create the account.', 'warning');
+    this.cloudBusy.set(true);
+    try {
+      const auth = create
+        ? await this.cloud.signUp(url, email, this.cloudPassword, this.cloudCode.trim())
+        : await this.cloud.signIn(url, email, this.cloudPassword);
+      const { counts } = await this.cloud.me(url, auth.token);
+      const remote = (counts.work ?? 0) + (counts.project ?? 0) + (counts.doc ?? 0);
+      const local = this.store.works().length + this.store.projects().length + this.store.docs().length;
+      let mode: 'merge' | 'replace' = 'merge';
+      if (remote && local) {
+        const a = await this.alert.create({
+          header: 'Data here and in the cloud',
+          message:
+            `The cloud has ${counts.work ?? 0} works, ${counts.project ?? 0} projects, ${counts.doc ?? 0} ISO docs; ` +
+            `this device has ${this.counts()}. Merge keeps both: where the same item was changed in both places, ` +
+            `the later change wins. Use cloud data replaces the data on this device with the cloud's.`,
+          buttons: [
+            { text: 'Cancel', role: 'cancel' },
+            { text: 'Use cloud data', role: 'replace' },
+            { text: 'Merge', role: 'merge' },
+          ],
+        });
+        await a.present();
+        const role = (await a.onDidDismiss()).role;
+        if (role !== 'merge' && role !== 'replace') return this.cloud.logout(url, auth.token);
+        mode = role;
+      }
+      this.cloudPassword = '';
+      this.cloudCode = '';
+      const ok = await this.cloud.connect(url, auth, mode);
+      await this.say(ok ? `Signed in as ${auth.email}. Synced.` : `Signed in, but the sync failed: ${this.cloud.error()}`, ok ? undefined : 'warning');
+    } catch (e) {
+      await this.say((e as Error).message, 'danger');
+    } finally {
+      this.cloudBusy.set(false);
+    }
+  }
+
+  async cloudSync(): Promise<void> {
+    if (!(await this.cloud.sync())) await this.say(this.cloud.error(), 'warning');
+  }
+
+  async cloudSignOut(): Promise<void> {
+    const waiting = this.cloud.pending();
+    const a = await this.alert.create({
+      header: 'Sign out of cloud sync?',
+      message:
+        (waiting ? `${waiting} changes on this device are not in the cloud yet and won't be sent. ` : '') +
+        'Your data stays on this device. To sync again, sign in again.',
+      buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Sign out', role: 'confirm' }],
+    });
+    await a.present();
+    if ((await a.onDidDismiss()).role !== 'confirm') return;
+    await this.cloud.signOut();
+  }
+
   async backup(): Promise<void> {
     await this.store.flush();
     await this.files.save(`iso-tracker-backup-${today()}.json`, this.store.backupJson(), 'application/json');
@@ -170,7 +290,9 @@ export class SettingsPage {
     const text = await file.text();
     const a = await this.alert.create({
       header: 'Import backup',
-      message: `${file.name}. Merge keeps your data and adds the file's (the file wins where both have the same item). Replace makes the file your only data.`,
+      message:
+        `${file.name}. Merge keeps your data and adds the file's (the file wins where both have the same item). Replace makes the file your only data.` +
+        (this.cloud.signedIn() ? ' The changes go to the cloud and your other devices too.' : ''),
       buttons: [
         { text: 'Cancel', role: 'cancel' },
         { text: 'Replace', role: 'replace' },
@@ -204,13 +326,21 @@ export class SettingsPage {
   }
 
   async clear(): Promise<void> {
+    const synced = this.cloud.signedIn();
     const a = await this.alert.create({
       header: 'Delete all data?',
-      message: `${this.counts()} on this device will be deleted. Export a backup first if you may need them.`,
-      buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Delete all', role: 'destructive' }],
+      message: synced
+        ? `${this.counts()} will be deleted. You're signed in to cloud sync: Everywhere deletes them in the cloud and on ` +
+          `your other devices too; This device only signs this device out first. Export a backup first if you may need them.`
+        : `${this.counts()} on this device will be deleted. Export a backup first if you may need them.`,
+      buttons: synced
+        ? [{ text: 'Cancel', role: 'cancel' }, { text: 'This device only', role: 'device' }, { text: 'Everywhere', role: 'destructive' }]
+        : [{ text: 'Cancel', role: 'cancel' }, { text: 'Delete all', role: 'destructive' }],
     });
     await a.present();
-    if ((await a.onDidDismiss()).role !== 'destructive') return;
+    const role = (await a.onDidDismiss()).role;
+    if (role !== 'destructive' && role !== 'device') return;
+    if (role === 'device') await this.cloud.signOut();
     this.store.clearAll();
     await this.store.flush();
     await this.say('All data deleted.');

@@ -19,10 +19,22 @@ Use the app at **http://localhost:4321** every day. Each browser address keeps
 its own data, so stay on one address.
 
 A public copy is deployed to **https://bjsuresh.github.io/iso-tracker/** by
-`.github/workflows/deploy-pages.yml` on every push to `main`. It has its own
-data (separate from localhost), and Sync doesn't work there: the sync agent
-only answers the app it serves on this computer. Use Backup/Import in Settings
-to move data between the two.
+`.github/workflows/deploy-pages.yml` on every push to `main`. Sync from Claude
+Code doesn't work there: the sync agent only answers the app it serves on this
+computer.
+
+## Cloud sync
+
+Each device keeps its own data until you sign in to **cloud sync** (Settings →
+Cloud sync) with the same account on each: then the phone app, localhost and the
+public site all have the same works, projects, ISO docs and settings. The server
+is in [`server/`](server/README.md); see there to run it and deploy it for free.
+
+The first time a device with data signs in to an account that has data, the app
+asks: **Merge** keeps both, and where the same item was changed in both places
+the later change wins; **Use cloud data** replaces the device's data. While
+signed in, deleting deletes everywhere; Settings → Delete all data offers
+*This device only*, which signs the device out first.
 
 For development, `npm start` runs the dev server at http://localhost:4200. It
 forwards `/api` to the agent, so run `npm run agent` in a second terminal to
