@@ -2,8 +2,8 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  IonBadge, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent,
-  IonFab, IonFabButton, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar, ModalController,
+  IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent,
+  IonFab, IonFabButton, IonHeader, IonIcon, IonTitle, IonToolbar, ModalController,
 } from '@ionic/angular';
 import {
   addMonths, dayLabel, daysInMonth, monthLabel, monthRange, MONTH_SHORT, periodLabel, round2, thisMonth, today,
@@ -25,28 +25,35 @@ interface IsoRow { project: Project; hours: number; doc?: IsoDoc; }
   selector: 'app-dashboard',
   imports: [
     DecimalPipe, MonthNavComponent, SyncButtonComponent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent,
-    IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonList, IonItem, IonLabel,
-    IonBadge, IonFab, IonFabButton,
+    IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonFab, IonFabButton,
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>Dashboard</ion-title>
-        <ion-buttons slot="end"><app-month-nav [(month)]="month" /><app-sync-button /></ion-buttons>
+      <ion-toolbar class="app-bar">
+        <ion-title>Dashboard<span class="title-sub">Hours and ISO documents for the month</span></ion-title>
+        <ion-buttons slot="end">
+          <app-month-nav [(month)]="month" /><app-sync-button />
+          <ion-button class="tb-primary wide-only" fill="solid" color="primary" (click)="addWork(selected())"><ion-icon slot="start" name="add-outline" />Add work</ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content>
       <div class="page">
         <div class="kpis">
-          <div class="kpi"><span class="kpi-label">Hours in {{ monthShort() }}</span><span class="kpi-value">{{ total() | number: '1.0-2' }}</span>
+          <div class="kpi"><ion-icon class="kpi-icon" name="time-outline" aria-hidden="true" />
+            <span class="kpi-label">Hours in {{ monthShort() }}</span><span class="kpi-value">{{ total() | number: '1.0-2' }}<small>h</small></span>
             <span class="kpi-sub">{{ dev() | number: '1.0-2' }} development · {{ test() | number: '1.0-2' }} testing</span></div>
-          <div class="kpi"><span class="kpi-label">Days worked</span><span class="kpi-value">{{ daysWorked() }}</span>
+          <div class="kpi"><ion-icon class="kpi-icon" name="calendar-outline" aria-hidden="true" />
+            <span class="kpi-label">Days worked</span><span class="kpi-value">{{ daysWorked() }}</span>
             <span class="kpi-sub">{{ avg() | number: '1.1-1' }} h a day on average</span></div>
-          <div class="kpi"><span class="kpi-label">Projects</span><span class="kpi-value">{{ byProject().length }}</span>
+          <div class="kpi"><ion-icon class="kpi-icon" name="briefcase-outline" aria-hidden="true" />
+            <span class="kpi-label">Projects</span><span class="kpi-value">{{ byProject().length }}</span>
             <span class="kpi-sub">with work this month</span></div>
-          <div class="kpi" [class.warn]="isoMissing() > 0"><span class="kpi-label">ISO docs</span>
-            <span class="kpi-value">{{ isoRows().length - isoMissing() }}/{{ isoRows().length }}</span>
-            <span class="kpi-sub">{{ isoMissing() ? isoMissing() + ' still to make' : 'all made' }}</span></div>
+          <div class="kpi" [class.warn]="isoMissing() > 0" [class.ok]="isoRows().length > 0 && !isoMissing()">
+            <ion-icon class="kpi-icon" name="document-text-outline" aria-hidden="true" />
+            <span class="kpi-label">ISO docs</span>
+            <span class="kpi-value">{{ isoRows().length - isoMissing() }}<small>of {{ isoRows().length }}</small></span>
+            <span class="kpi-sub">{{ isoMissing() ? isoMissing() + ' still to make' : isoRows().length ? 'all made' : 'none due yet' }}</span></div>
         </div>
 
         <div class="grid-2">
@@ -72,10 +79,11 @@ interface IsoRow { project: Project; hours: number; doc?: IsoDoc; }
               <div class="legend">
                 <span><i class="sw lv0"></i>none</span><span><i class="sw lv1"></i>under 4 h</span>
                 <span><i class="sw lv2"></i>4 to 7 h</span><span><i class="sw lv3"></i>7 h or more</span>
+                <span><i class="sw today"></i>today</span>
               </div>
               <div class="day-list">
                 <div class="day-list-head">
-                  <strong>{{ dayTitle() }}</strong> · {{ selectedHours() | number: '1.0-2' }} h
+                  <strong>{{ dayTitle() }}</strong><span class="muted num">{{ selectedHours() | number: '1.0-2' }} h</span>
                   <ion-button size="small" fill="outline" (click)="addWork(selected())"><ion-icon slot="start" name="add-outline" />Add</ion-button>
                 </div>
                 @for (w of selectedWorks(); track w.id) {
@@ -96,24 +104,21 @@ interface IsoRow { project: Project; hours: number; doc?: IsoDoc; }
                 <ion-card-subtitle>One D&amp;D timing plan per project</ion-card-subtitle>
               </ion-card-header>
               <ion-card-content class="flush">
-                <ion-list lines="inset">
-                  @for (r of isoRows(); track r.project.id) {
-                    <ion-item [button]="true" (click)="openIso(r)">
-                      <i class="dot" slot="start" [style.background]="r.project.color"></i>
-                      <ion-label>
-                        <h3>{{ r.project.name }}</h3>
-                        <p>{{ r.hours | number: '1.0-2' }} h logged{{ r.doc ? ' · ' + period(r.doc) : '' }}</p>
-                      </ion-label>
-                      @if (r.doc) {
-                        <ion-badge slot="end" [color]="statusColor(r.doc.status)">{{ r.doc.status }}</ion-badge>
-                      } @else {
-                        <ion-badge slot="end" color="warning">Make doc</ion-badge>
-                      }
-                    </ion-item>
-                  } @empty {
-                    <ion-item lines="none"><ion-label class="muted">No works or docs this month yet.</ion-label></ion-item>
-                  }
-                </ion-list>
+                @for (r of isoRows(); track r.project.id) {
+                  <button class="iso-line" (click)="openIso(r)">
+                    <i class="dot" [style.background]="r.project.color"></i>
+                    <span class="grow"><b>{{ r.project.name }}</b>
+                      <small>{{ r.hours | number: '1.0-2' }} h logged{{ r.doc ? ' · ' + period(r.doc) : '' }}</small></span>
+                    @if (r.doc) {
+                      <span class="pill" [attr.data-s]="r.doc.status">{{ r.doc.status }}</span>
+                    } @else {
+                      <span class="pill" data-s="todo">Make doc</span>
+                    }
+                    <ion-icon name="chevron-forward" aria-hidden="true" />
+                  </button>
+                } @empty {
+                  <p class="panel-empty">No works or docs this month yet.</p>
+                }
               </ion-card-content>
             </ion-card>
 
@@ -149,18 +154,20 @@ interface IsoRow { project: Project; hours: number; doc?: IsoDoc; }
           <ion-card-content>
             <div class="trend">
               @for (t of trend(); track t.month) {
-                <button class="trend-col" [class.cur]="t.current" (click)="month.set(t.month)" [title]="t.label + ': ' + t.total + ' h'">
+                <button class="trend-col" [class.cur]="t.current" (click)="month.set(t.month)" [title]="t.label + ': ' + t.total + ' h'" [attr.aria-label]="t.label + ': ' + t.total + ' hours'">
                   <span class="trend-val">{{ t.total ? (t.total | number: '1.0-0') : '' }}</span>
-                  <span class="trend-bar" [style.height.%]="t.pct" [class.sheet]="!t.works && t.sheets"></span>
-                  <span class="trend-label">{{ t.label }}</span>
+                  <span class="trend-bar" [style.height.%]="t.pct * 0.86" [class.sheet]="!t.works && t.sheets" [class.none]="!t.total"></span>
                 </button>
               }
+            </div>
+            <div class="trend-labels" aria-hidden="true">
+              @for (t of trend(); track t.month) { <span [class.cur]="t.current">{{ t.label }}</span> }
             </div>
             <div class="legend"><span><i class="sw works"></i>daily works</span><span><i class="sw sheet"></i>from ISO sheets</span></div>
           </ion-card-content>
         </ion-card>
       </div>
-      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab class="narrow-only" slot="fixed" vertical="bottom" horizontal="end">
         <ion-fab-button (click)="addWork(selected())" aria-label="Add work"><ion-icon name="add-outline" /></ion-fab-button>
       </ion-fab>
     </ion-content>
@@ -279,9 +286,6 @@ export class DashboardPage {
   }
   period(d: IsoDoc): string {
     return periodLabel(d.periodFrom, d.periodTo);
-  }
-  statusColor(s: string): string {
-    return s === 'Approved' ? 'success' : s === 'Submitted' ? 'primary' : 'medium';
   }
 
   async addWork(date: string): Promise<void> {

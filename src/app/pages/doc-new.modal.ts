@@ -19,7 +19,7 @@ import { StoreService } from '../core/store.service';
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-button (click)="close()">Cancel</ion-button></ion-buttons>
         <ion-title>New ISO doc</ion-title>
       </ion-toolbar>

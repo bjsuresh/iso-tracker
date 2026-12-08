@@ -15,7 +15,7 @@ import { StoreService } from '../core/store.service';
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-button (click)="close()">Cancel</ion-button></ion-buttons>
         <ion-title>{{ isNew ? 'New project' : 'Edit project' }}</ion-title>
         <ion-buttons slot="end"><ion-button strong (click)="save()">Save</ion-button></ion-buttons>

@@ -1,11 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
-  IonBadge, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonItem, IonItemDivider, IonItemGroup, IonLabel,
-  IonList, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar,
-  ModalController,
+  IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonLabel, IonSearchbar, IonSegment,
+  IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, ModalController,
 } from '@ionic/angular';
 import { periodLabel } from '../core/dates';
 import { DocStatus, IsoDoc } from '../core/models';
@@ -15,16 +14,20 @@ import { NewDocModal } from './doc-new.modal';
 @Component({
   selector: 'app-docs',
   imports: [
-    FormsModule, DecimalPipe, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect,
-    IonSelectOption, IonSegment, IonSegmentButton, IonLabel, IonList, IonItemGroup, IonItemDivider, IonItem, IonBadge,
-    IonIcon, IonFab, IonFabButton,
+    FormsModule, DecimalPipe, RouterLink, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSearchbar,
+    IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonLabel, IonIcon, IonFab, IonFabButton,
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>ISO audit docs</ion-title></ion-toolbar>
-      <ion-toolbar>
+      <ion-toolbar class="app-bar">
+        <ion-title>ISO audit docs<span class="title-sub">Document register</span></ion-title>
+        <ion-buttons slot="end">
+          <ion-button class="tb-primary wide-only" fill="solid" color="primary" (click)="create()"><ion-icon slot="start" name="add-outline" />New ISO doc</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar class="sub-bar">
         <div class="filter-bar">
-          <ion-searchbar placeholder="Search" [debounce]="150" [ngModel]="query()" (ngModelChange)="query.set($event ?? '')" />
+          <ion-searchbar placeholder="Search docs" [debounce]="150" [ngModel]="query()" (ngModelChange)="query.set($event ?? '')" />
           <ion-select aria-label="Project" interface="popover" [ngModel]="projectFilter()" (ngModelChange)="projectFilter.set($event)">
             <ion-select-option value="">All projects</ion-select-option>
             @for (p of store.projects(); track p.id) {
@@ -33,7 +36,7 @@ import { NewDocModal } from './doc-new.modal';
           </ion-select>
         </div>
       </ion-toolbar>
-      <ion-toolbar>
+      <ion-toolbar class="sub-bar">
         <ion-segment [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
           <ion-segment-button value=""><ion-label>All ({{ store.docs().length }})</ion-label></ion-segment-button>
           @for (s of statuses; track s) {
@@ -43,32 +46,48 @@ import { NewDocModal } from './doc-new.modal';
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <div class="page narrow">
-        <ion-list>
-          @for (y of years(); track y.year) {
-            <ion-item-group>
-              <ion-item-divider sticky><ion-label>{{ y.year }}</ion-label><ion-badge slot="end" color="medium">{{ y.docs.length }}</ion-badge></ion-item-divider>
-              @for (d of y.docs; track d.id) {
-                <ion-item [routerLink]="['/tabs/docs', d.id]" [detail]="true">
-                  <i class="dot" slot="start" [style.background]="color(d.projectId)"></i>
-                  <ion-label class="ion-text-wrap">
-                    <h3>{{ d.projectName }}{{ d.version ? ' · v' + d.version : '' }}</h3>
-                    <p>{{ period(d) }} · {{ d.actualDevHours + d.actualTestHours | number: '1.0-2' }} h of {{ d.targetDevHours + d.targetTestHours | number: '1.0-2' }} h target · {{ d.rows.length }} rows</p>
-                    @if (d.source === 'imported') { <p class="muted small">From {{ d.fileName }}</p> }
-                  </ion-label>
-                  <ion-badge slot="end" [color]="statusColor(d.status)">{{ d.status }}</ion-badge>
-                </ion-item>
+      <div class="page">
+        @if (years().length) {
+          <div class="register-wrap" role="region" aria-labelledby="register-caption">
+            <table class="register">
+              <caption id="register-caption" class="ion-hide">ISO audit documents, newest year first</caption>
+              <thead>
+                <tr><th scope="col">Project</th><th scope="col">Period</th><th scope="col" class="num">Hours, actual of target</th><th scope="col" class="num">Rows</th><th scope="col">Status</th></tr>
+              </thead>
+              @for (y of years(); track y.year) {
+                <tbody>
+                  <tr class="group"><th colspan="5" scope="rowgroup">{{ y.year }}<span class="count">{{ y.docs.length }} {{ y.docs.length === 1 ? 'doc' : 'docs' }}</span></th></tr>
+                  @for (d of y.docs; track d.id) {
+                    <tr class="doc" (click)="open(d)">
+                      <th scope="row">
+                        <span class="reg-name">
+                          <i class="dot" [style.background]="color(d.projectId)"></i>
+                          <a [routerLink]="['/tabs/docs', d.id]" (click)="$event.stopPropagation()">{{ d.projectName }}</a>
+                          @if (d.version) { <span class="reg-ver">v{{ d.version }}</span> }
+                        </span>
+                        @if (d.source === 'imported') { <span class="reg-file">From {{ d.fileName }}</span> }
+                      </th>
+                      <td>{{ period(d) }}</td>
+                      <td class="num">
+                        {{ d.actualDevHours + d.actualTestHours | number: '1.0-2' }} of {{ d.targetDevHours + d.targetTestHours | number: '1.0-2' }} h
+                        <span class="meter" [class.over]="pct(d) >= 100" aria-hidden="true"><i [style.width.%]="pct(d)"></i></span>
+                      </td>
+                      <td class="num">{{ d.rows.length }}</td>
+                      <td><span class="pill" [attr.data-s]="d.status">{{ d.status }}</span></td>
+                    </tr>
+                  }
+                </tbody>
               }
-            </ion-item-group>
-          } @empty {
-            <div class="empty">
-              <ion-icon name="document-text-outline" />
-              <p>No ISO docs{{ query() || projectFilter() || statusFilter() ? ' that match' : ' yet' }}.</p>
-            </div>
-          }
-        </ion-list>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">
+            <ion-icon name="document-text-outline" />
+            <p>No ISO docs{{ query() || projectFilter() || statusFilter() ? ' that match' : ' yet' }}.</p>
+          </div>
+        }
       </div>
-      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab class="narrow-only" slot="fixed" vertical="bottom" horizontal="end">
         <ion-fab-button (click)="create()" aria-label="New ISO doc"><ion-icon name="add-outline" /></ion-fab-button>
       </ion-fab>
     </ion-content>
@@ -77,6 +96,7 @@ import { NewDocModal } from './doc-new.modal';
 export class DocsPage {
   readonly store = inject(StoreService);
   private readonly modal = inject(ModalController);
+  private readonly router = inject(Router);
 
   readonly statuses: DocStatus[] = ['Draft', 'Submitted', 'Approved'];
   readonly query = signal('');
@@ -107,8 +127,13 @@ export class DocsPage {
   color(id: string): string {
     return this.store.project(id)?.color ?? '#94a3b8';
   }
-  statusColor(s: string): string {
-    return s === 'Approved' ? 'success' : s === 'Submitted' ? 'primary' : 'medium';
+  /** Actual hours as a share of the target, for the small bar. */
+  pct(d: IsoDoc): number {
+    const target = d.targetDevHours + d.targetTestHours;
+    return target > 0 ? Math.min(100, ((d.actualDevHours + d.actualTestHours) / target) * 100) : 0;
+  }
+  open(d: IsoDoc): void {
+    void this.router.navigate(['/tabs/docs', d.id]);
   }
 
   async create(): Promise<void> {

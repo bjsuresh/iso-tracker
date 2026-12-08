@@ -19,7 +19,7 @@ import { StoreService } from '../core/store.service';
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-button (click)="close()">Cancel</ion-button></ion-buttons>
         <ion-title>{{ isNew ? 'Add work' : 'Edit work' }}</ion-title>
         <ion-buttons slot="end"><ion-button strong (click)="save(false)">Save</ion-button></ion-buttons>
@@ -64,7 +64,7 @@ import { StoreService } from '../core/store.service';
           <ion-input type="number" inputmode="decimal" label="Hours" labelPlacement="stacked" min="0" max="24" step="0.25"
                      [(ngModel)]="w.hours" />
         </ion-item>
-        <div class="chip-row">
+        <div class="chip-row pick">
           @for (h of quickHours; track h) {
             <ion-chip [outline]="w.hours !== h" (click)="w.hours = h">{{ h }} h</ion-chip>
           }

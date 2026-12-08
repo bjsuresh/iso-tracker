@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   ActionSheetController, AlertController, IonBackButton, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader,
-  IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonNote,
-  IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, ToastController,
+  IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonList, IonNote,
+  IonSelect, IonSelectOption, IonTitle, IonToolbar, ToastController,
   ViewWillLeave,
 } from '@ionic/angular';
 import { addMonths, formDate, monthRange, MONTH_SHORT, periodLabel } from '../core/dates';
@@ -21,12 +21,11 @@ const CYCLE: Record<string, string> = { '': 'InProgress', InProgress: 'Completed
   selector: 'app-doc-view',
   imports: [
     FormsModule, DecimalPipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonButton, IonIcon,
-    IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonSegment, IonSegmentButton,
-    IonLabel, IonList, IonItem, IonInput, IonSelect, IonSelectOption, IonNote,
+    IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonList, IonItem, IonInput, IonSelect, IonSelectOption, IonNote,
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar class="app-bar">
         <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/docs" /></ion-buttons>
         <ion-title>{{ d ? d.projectName + ' · ' + period() : 'ISO doc' }}</ion-title>
         @if (d) {
@@ -53,11 +52,31 @@ const CYCLE: Record<string, string> = { '': 'InProgress', InProgress: 'Completed
             <div class="notice warn">{{ n }} week marks fall outside the three month columns ({{ sheetLabel() }}). Change "Sheet months" to show them.</div>
           }
 
-          <ion-segment [(ngModel)]="d.status" (ngModelChange)="touch()" class="status-seg">
-            @for (s of statuses; track s) {
-              <ion-segment-button [value]="s"><ion-label>{{ s }}</ion-label></ion-segment-button>
+          <header class="doc-control">
+            <div class="dc-top">
+              <span class="dc-form">{{ store.settings().formNo }}</span>
+              <div class="dc-title"><small>{{ store.settings().company }}</small><b>Design &amp; Development Timing Plan</b></div>
+              <span class="pill" [attr.data-s]="d.status">{{ d.status }}</span>
+            </div>
+            <dl class="dc-meta">
+              <div class="span"><dt>Project</dt><dd>{{ d.projectLabel || d.projectName }}</dd></div>
+              <div><dt>Period</dt><dd>{{ period() }}</dd></div>
+              <div><dt>Developed by</dt><dd>{{ d.developedBy || '–' }}</dd></div>
+              <div><dt>Hours, actual of target</dt><dd>{{ d.actualDevHours + d.actualTestHours | number: '1.0-2' }} of {{ d.targetDevHours + d.targetTestHours | number: '1.0-2' }} h</dd></div>
+              <div><dt>Activity rows</dt><dd>{{ d.rows.length }}</dd></div>
+            </dl>
+          </header>
+
+          <ol class="workflow" aria-label="Status of this document">
+            @for (s of statuses; track s; let i = $index) {
+              <li [class.done]="i < step()" [class.cur]="i === step()">
+                <button type="button" (click)="setStatus(s)" [attr.aria-current]="i === step() ? 'step' : null">
+                  <span class="wf-n">@if (i < step()) { <ion-icon name="checkmark-outline" aria-label="done" /> } @else { {{ i + 1 }} }</span>
+                  <span class="wf-t"><b>{{ s }}</b><small>{{ stepHints[i] }}</small></span>
+                </button>
+              </li>
             }
-          </ion-segment>
+          </ol>
 
           <ion-card>
             <ion-card-header>
@@ -108,6 +127,11 @@ const CYCLE: Record<string, string> = { '': 'InProgress', InProgress: 'Completed
             <ion-card-content>
               <div class="sheet-wrap">
                 <table class="sheet">
+                  <colgroup>
+                    <col style="width: 3.4%" /><col style="width: 16%" /><col style="width: 7.6%" /><col style="width: 6.4%" /><col style="width: 6.4%" />
+                    @for (w of weeks(); track w.key) { <col style="width: 4.1%" /> }
+                    <col style="width: 11%" />
+                  </colgroup>
                   <tr><td colspan="2" class="big">{{ store.settings().company }}</td><td colspan="15" class="big">DESIGN &amp; DEVELOPMENT TIMING PLAN</td><td>{{ store.settings().formNo }}</td></tr>
                   <tr><td colspan="2" class="b">Enquiry No.</td><td colspan="3">{{ d.enquiryNo }}</td><td colspan="4" class="b hl">{{ d.projectLabel }}</td><td colspan="3" class="b">Developed by</td><td colspan="6" class="b hl">{{ d.developedBy }}</td></tr>
                   <tr><td colspan="2" class="b">Date of receipt</td><td colspan="3">{{ fmt(d.receiptDate) }}</td><td colspan="4">Target dev: <b>{{ d.targetDevHours | number: '1.2-2' }} h</b></td><td colspan="3">Actual dev:</td><td colspan="6" class="b hl">{{ d.actualDevHours | number: '1.2-2' }} hours</td></tr>
@@ -140,10 +164,11 @@ const CYCLE: Record<string, string> = { '': 'InProgress', InProgress: 'Completed
           <ion-card>
             <ion-card-header>
               <ion-card-title>Activity rows</ion-card-title>
-              <ion-card-subtitle>
+              <ion-card-subtitle>One row of the form for each ISO activity</ion-card-subtitle>
+              <div class="row-tools">
                 <ion-button size="small" fill="outline" (click)="addRow()"><ion-icon slot="start" name="add-outline" />Add row</ion-button>
                 <ion-button size="small" fill="outline" (click)="regenerate()" [disabled]="!works().length"><ion-icon slot="start" name="refresh-outline" />Rebuild from daily works</ion-button>
-              </ion-card-subtitle>
+              </div>
             </ion-card-header>
             <ion-card-content>
               @for (r of d.rows; track $index; let i = $index) {
@@ -187,8 +212,19 @@ export class DocViewPage implements OnInit, ViewWillLeave {
   readonly id = input.required<string>();
   readonly statuses = DOC_STATUSES;
   readonly maxRows = MAX_SHEET_ROWS;
+  readonly stepHints = ['Being prepared', 'Sent for approval', 'Signed off'];
   d: IsoDoc | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Where the doc is on Draft → Submitted → Approved. */
+  step(): number {
+    return this.d ? this.statuses.indexOf(this.d.status) : 0;
+  }
+  setStatus(s: IsoDoc['status']): void {
+    if (!this.d || this.d.status === s) return;
+    this.d.status = s;
+    this.touch();
+  }
 
   /** Daily works of this doc's project and period. */
   works() {

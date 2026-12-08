@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  IonCard, IonCardContent, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonLabel, IonSegment,
+  IonButton, IonButtons, IonCard, IonCardContent, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonLabel, IonSegment,
   IonSegmentButton, IonTitle, IonToolbar, ModalController,
 } from '@ionic/angular';
 import { monthLabel, periodLabel, round2, thisMonth } from '../core/dates';
@@ -15,13 +15,18 @@ interface ProjectStats { p: Project; month: number; total: number; days: number;
 @Component({
   selector: 'app-projects',
   imports: [
-    FormsModule, DecimalPipe, IonHeader, IonToolbar, IonTitle, IonContent, IonSegment, IonSegmentButton, IonLabel,
+    FormsModule, DecimalPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSegment, IonSegmentButton, IonLabel,
     IonCard, IonCardContent, IonIcon, IonFab, IonFabButton,
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary"><ion-title>Projects</ion-title></ion-toolbar>
-      <ion-toolbar>
+      <ion-toolbar class="app-bar">
+        <ion-title>Projects<span class="title-sub">Project list</span></ion-title>
+        <ion-buttons slot="end">
+          <ion-button class="tb-primary wide-only" fill="solid" color="primary" (click)="edit()"><ion-icon slot="start" name="add-outline" />New project</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar class="sub-bar">
         <ion-segment [ngModel]="tab()" (ngModelChange)="tab.set($event)">
           <ion-segment-button value="active"><ion-label>Active ({{ count(true) }})</ion-label></ion-segment-button>
           <ion-segment-button value="archived"><ion-label>Archived ({{ count(false) }})</ion-label></ion-segment-button>
@@ -32,18 +37,18 @@ interface ProjectStats { p: Project; month: number; total: number; days: number;
       <div class="page">
         <div class="project-grid">
           @for (s of stats(); track s.p.id) {
-            <ion-card button (click)="edit(s.p)" class="project-card" [style.--accent]="s.p.color">
+            <ion-card button (click)="edit(s.p)" class="project-card" [style.--accent-c]="s.p.color">
               <ion-card-content>
                 <div class="pc-head">
-                  <i class="dot big" [style.background]="s.p.color"></i>
-                  <div class="grow"><h2>{{ s.p.name }}</h2><p>{{ s.p.version ? 'Version ' + s.p.version : 'No version set' }} · {{ s.p.developedBy }}</p></div>
+                  <div class="grow"><h2>{{ s.p.name }}</h2><p>{{ s.p.developedBy }}</p></div>
+                  <span class="reg-ver">{{ s.p.version ? 'v' + s.p.version : 'No version' }}</span>
                 </div>
                 <div class="pc-stats">
-                  <div><span class="v">{{ s.month | number: '1.0-2' }}</span><span class="l">h in {{ monthName }}</span></div>
-                  <div><span class="v">{{ s.total | number: '1.0-0' }}</span><span class="l">h logged in all</span></div>
-                  <div><span class="v">{{ s.docs }}</span><span class="l">ISO docs</span></div>
+                  <div><span class="l">{{ monthName }}</span><span class="v">{{ s.month | number: '1.0-2' }} h</span></div>
+                  <div><span class="l">All time</span><span class="v">{{ s.total | number: '1.0-0' }} h</span></div>
+                  <div><span class="l">ISO docs</span><span class="v">{{ s.docs }}</span></div>
                 </div>
-                <p class="muted small">
+                <p class="pc-foot">
                   {{ s.lastWork ? 'Last work ' + s.lastWork : 'No daily works yet' }}{{ s.lastDoc ? ' · last ISO doc ' + s.lastDoc : '' }}
                 </p>
               </ion-card-content>
@@ -53,7 +58,7 @@ interface ProjectStats { p: Project; month: number; total: number; days: number;
           }
         </div>
       </div>
-      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab class="narrow-only" slot="fixed" vertical="bottom" horizontal="end">
         <ion-fab-button (click)="edit()" aria-label="New project"><ion-icon name="add-outline" /></ion-fab-button>
       </ion-fab>
     </ion-content>

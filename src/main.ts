@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { addIcons } from 'ionicons';
 import {
-  addOutline, archiveOutline, calendarOutline, checkmarkCircle, chevronBack, chevronForward, closeOutline,
+  addOutline, archiveOutline, calendarOutline, checkmarkCircle, checkmarkOutline, chevronBack, chevronForward, closeOutline,
   cloudDownloadOutline, cloudUploadOutline, copyOutline, createOutline, documentTextOutline, downloadOutline,
   folderOpenOutline, gridOutline, listOutline, printOutline, refreshOutline, saveOutline, searchOutline,
   settingsOutline, speedometerOutline, timeOutline, todayOutline, trashOutline, warningOutline,
@@ -12,7 +12,7 @@ import { App } from './app/app';
 import { appConfig } from './app/app.config';
 
 addIcons({
-  addOutline, archiveOutline, calendarOutline, checkmarkCircle, chevronBack, chevronForward, closeOutline,
+  addOutline, archiveOutline, calendarOutline, checkmarkCircle, checkmarkOutline, chevronBack, chevronForward, closeOutline,
   cloudDownloadOutline, cloudUploadOutline, copyOutline, createOutline, documentTextOutline, downloadOutline,
   folderOpenOutline, gridOutline, listOutline, printOutline, refreshOutline, saveOutline, searchOutline,
   settingsOutline, speedometerOutline, timeOutline, todayOutline, trashOutline, warningOutline,

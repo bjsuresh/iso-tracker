@@ -23,7 +23,7 @@ import { StoreService } from '../core/store.service';
     IonCardContent, IonList, IonItem, IonInput, IonToggle, IonButton, IonIcon, IonSelect, IonSelectOption,
   ],
   template: `
-    <ion-header><ion-toolbar color="primary"><ion-title>Settings and backup</ion-title></ion-toolbar></ion-header>
+    <ion-header><ion-toolbar class="app-bar"><ion-title>Settings<span class="title-sub">Cloud sync, form details and backup</span></ion-title></ion-toolbar></ion-header>
     <ion-content>
       <div class="page narrow">
         <ion-card>
@@ -125,11 +125,11 @@ import { StoreService } from '../core/store.service';
               }
             </ion-card-subtitle>
           </ion-card-header>
-          <ion-card-content class="button-stack">
+          <ion-card-content><div class="button-stack">
             <ion-button expand="block" (click)="backup()"><ion-icon slot="start" name="cloud-download-outline" />Export backup file</ion-button>
             <ion-button expand="block" fill="outline" (click)="restore()"><ion-icon slot="start" name="cloud-upload-outline" />Import backup file</ion-button>
             <ion-button expand="block" fill="outline" (click)="csv()"><ion-icon slot="start" name="download-outline" />Export all daily works (CSV for Excel)</ion-button>
-          </ion-card-content>
+          </div></ion-card-content>
         </ion-card>
 
         <ion-card>
@@ -137,10 +137,10 @@ import { StoreService } from '../core/store.service';
             <ion-card-title>Past ISO sheets</ion-card-title>
             <ion-card-subtitle>17 sheets from 2025–2026 (Projects/ISO folder) come with the app. Load them again if you deleted some.</ion-card-subtitle>
           </ion-card-header>
-          <ion-card-content class="button-stack">
+          <ion-card-content><div class="button-stack">
             <ion-button expand="block" fill="outline" (click)="history()"><ion-icon slot="start" name="folder-open-outline" />Load past ISO sheets</ion-button>
             <ion-button expand="block" fill="clear" color="danger" (click)="clear()"><ion-icon slot="start" name="trash-outline" />Delete all data on this device</ion-button>
-          </ion-card-content>
+          </div></ion-card-content>
         </ion-card>
       </div>
     </ion-content>

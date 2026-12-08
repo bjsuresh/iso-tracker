@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  IonBadge, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonItem, IonItemDivider,
+  IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonItem, IonItemDivider,
   IonItemGroup, IonItemOption, IonItemOptions, IonItemSliding, IonLabel, IonList, IonSearchbar, IonSelect,
   IonSelectOption, IonTitle, IonToolbar, ModalController, ToastController,
 } from '@ionic/angular';
@@ -21,75 +21,86 @@ interface DayGroup { day: string; label: string; hours: number; works: Work[]; }
   imports: [
     FormsModule, DecimalPipe, MonthNavComponent, SyncButtonComponent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon,
     IonContent, IonSearchbar, IonSelect, IonSelectOption, IonList, IonItemGroup, IonItemDivider, IonItemSliding,
-    IonItem, IonLabel, IonItemOptions, IonItemOption, IonBadge, IonFab, IonFabButton,
+    IonItem, IonLabel, IonItemOptions, IonItemOption, IonFab, IonFabButton,
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>Daily works</ion-title>
+      <ion-toolbar class="app-bar">
+        <ion-title>Daily works<span class="title-sub">Work log</span></ion-title>
         <ion-buttons slot="end">
           <app-month-nav [(month)]="month" />
           <app-sync-button />
           <ion-button (click)="exportCsv()" title="Export this month to CSV (Excel)" aria-label="Export CSV">
             <ion-icon slot="icon-only" name="download-outline" />
           </ion-button>
+          <ion-button class="tb-primary wide-only" fill="solid" color="primary" (click)="add()"><ion-icon slot="start" name="add-outline" />Add work</ion-button>
         </ion-buttons>
       </ion-toolbar>
-      <ion-toolbar>
+      <ion-toolbar class="sub-bar">
         <div class="filter-bar">
-          <ion-searchbar placeholder="Search" [debounce]="150" [ngModel]="query()" (ngModelChange)="query.set($event ?? '')" />
+          <ion-searchbar placeholder="Search works" [debounce]="150" [ngModel]="query()" (ngModelChange)="query.set($event ?? '')" />
           <ion-select aria-label="Project" interface="popover" [ngModel]="projectFilter()" (ngModelChange)="projectFilter.set($event)">
             <ion-select-option value="">All projects</ion-select-option>
             @for (p of store.projects(); track p.id) {
               <ion-select-option [value]="p.id">{{ p.name }}</ion-select-option>
             }
           </ion-select>
+          <div class="summary-line wide-only">
+            <strong>{{ total() | number: '1.0-2' }} h</strong> · {{ count() }} works on {{ groups().length }} days
+          </div>
         </div>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <div class="page narrow">
-        <div class="summary-line">
+      <div class="page">
+        <div class="summary-line narrow-only">
           <strong>{{ total() | number: '1.0-2' }} h</strong> in {{ monthName() }} · {{ count() }} works on {{ groups().length }} days
         </div>
-        <ion-list>
-          @for (g of groups(); track g.day) {
-            <ion-item-group>
-              <ion-item-divider sticky>
-                <ion-label>{{ g.label }}</ion-label>
-                <ion-badge slot="end" [color]="g.hours >= store.settings().dailyTargetHours ? 'success' : 'medium'">{{ g.hours | number: '1.0-2' }} h</ion-badge>
-              </ion-item-divider>
-              @for (w of g.works; track w.id) {
-                <ion-item-sliding #slide>
-                  <ion-item [button]="true" (click)="edit(w)" [detail]="false">
-                    <i class="dot" slot="start" [style.background]="color(w.projectId)"></i>
-                    <ion-label class="ion-text-wrap">
-                      <h3>{{ w.task }}</h3>
-                      <p>{{ projectName(w.projectId) }} · {{ w.activity }}{{ w.kind === 'testing' ? ' · testing' : '' }}@if (w.source === 'sync') { <span class="synced" title="Filled by Sync from Claude Code"><ion-icon name="sync-outline" />synced</span> }</p>
-                      @if (w.comment) { <p class="comment">{{ w.comment }}</p> }
-                    </ion-label>
-                    <div slot="end" class="end-col">
-                      <strong>{{ w.hours }} h</strong>
-                      <span class="status" [class.done]="w.status === 'Completed'">{{ w.status === 'Completed' ? 'Completed' : 'In progress' }}</span>
-                    </div>
-                  </ion-item>
-                  <ion-item-options side="end">
-                    <ion-item-option color="medium" (click)="copyToToday(w); slide.close()"><ion-icon slot="top" name="copy-outline" />Today</ion-item-option>
-                    <ion-item-option color="danger" (click)="remove(w)"><ion-icon slot="top" name="trash-outline" />Delete</ion-item-option>
-                  </ion-item-options>
-                </ion-item-sliding>
-              }
-            </ion-item-group>
-          } @empty {
-            <div class="empty">
-              <ion-icon name="calendar-outline" />
-              <p>No works in {{ monthName() }}{{ query() || projectFilter() ? ' that match' : '' }}.</p>
-              <ion-button (click)="add()"><ion-icon slot="start" name="add-outline" />Add today's work</ion-button>
+        @if (groups().length) {
+          <div class="log">
+            <div class="log-cols" aria-hidden="true">
+              <span></span><span>Work done</span><span>Project</span><span>ISO activity</span><span class="r">Hours</span><span>Status</span>
             </div>
-          }
-        </ion-list>
+            <ion-list lines="full">
+              @for (g of groups(); track g.day) {
+                <ion-item-group>
+                  <ion-item-divider sticky class="log-day">
+                    <ion-label>{{ g.label }}</ion-label>
+                    <span slot="end" class="day-hours" [class.full]="g.hours >= store.settings().dailyTargetHours">{{ g.hours | number: '1.0-2' }} h</span>
+                  </ion-item-divider>
+                  @for (w of g.works; track w.id) {
+                    <ion-item-sliding #slide>
+                      <ion-item class="log-row" [button]="true" (click)="edit(w)" [detail]="false">
+                        <div class="log-grid">
+                          <i class="dot" [style.background]="color(w.projectId)"></i>
+                          <div class="log-task">{{ w.task }}@if (w.comment) { <small>{{ w.comment }}</small> }</div>
+                          <div class="log-meta">
+                            <span>{{ projectName(w.projectId) }}</span>
+                            <span>{{ w.activity }}{{ w.kind === 'testing' ? ' · testing' : '' }}@if (w.source === 'sync') { <span class="synced" title="Filled by Sync from Claude Code"><ion-icon name="sync-outline" />synced</span> }</span>
+                          </div>
+                          <div class="log-hrs">{{ w.hours }} h</div>
+                          <div class="log-status"><span class="pill" [attr.data-s]="w.status === 'Completed' ? 'Completed' : 'InProgress'">{{ w.status === 'Completed' ? 'Completed' : 'In progress' }}</span></div>
+                        </div>
+                      </ion-item>
+                      <ion-item-options side="end">
+                        <ion-item-option color="medium" (click)="copyToToday(w); slide.close()"><ion-icon slot="top" name="copy-outline" />Today</ion-item-option>
+                        <ion-item-option color="danger" (click)="remove(w)"><ion-icon slot="top" name="trash-outline" />Delete</ion-item-option>
+                      </ion-item-options>
+                    </ion-item-sliding>
+                  }
+                </ion-item-group>
+              }
+            </ion-list>
+          </div>
+        } @else {
+          <div class="empty">
+            <ion-icon name="calendar-outline" />
+            <p>No works in {{ monthName() }}{{ query() || projectFilter() ? ' that match' : '' }}.</p>
+            <ion-button (click)="add()"><ion-icon slot="start" name="add-outline" />Add today's work</ion-button>
+          </div>
+        }
       </div>
-      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab class="narrow-only" slot="fixed" vertical="bottom" horizontal="end">
         <ion-fab-button (click)="add()" aria-label="Add work"><ion-icon name="add-outline" /></ion-fab-button>
       </ion-fab>
     </ion-content>

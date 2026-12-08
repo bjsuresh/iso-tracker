@@ -28,7 +28,8 @@ same on every computer without the font installed.
 | | |
 |---|---|
 | Blue (tile, from → to) | `#2563eb` → `#1e40af` |
-| Brand blue ("ISO", app theme) | `#1d4ed8` |
+| Brand blue ("ISO", buttons and links) | `#1d4ed8` |
+| Navy (sidebar, phone app bar, browser theme colour) | `#0e2444` |
 | Check yellow | `#fbbf24` |
 | Text | `#0f172a` (dark backgrounds: `#f8fafc`, "ISO" `#60a5fa`) |
 

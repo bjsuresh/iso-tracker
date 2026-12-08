@@ -31,7 +31,7 @@ const STATE_TEXT: Record<SyncRow['state'], string> = {
   ],
   template: `
     <ion-header>
-      <ion-toolbar color="primary">
+      <ion-toolbar>
         <ion-buttons slot="start"><ion-button (click)="close()">Close</ion-button></ion-buttons>
         <ion-title>Sync from Claude Code</ion-title>
         <ion-buttons slot="end">
