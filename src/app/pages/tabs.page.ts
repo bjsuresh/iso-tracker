@@ -11,7 +11,7 @@ import { SyncModal } from './sync.modal';
     <ion-tabs>
       <ion-tab-bar [slot]="wide() ? 'top' : 'bottom'" [class.wide]="wide()">
         @if (wide()) {
-          <div class="brand"><ion-icon name="layers-outline" /> ISO Tracker</div>
+          <div class="brand"><img src="icon.svg" alt="" width="26" height="26" /> ISO Tracker</div>
         }
         <ion-tab-button tab="dashboard" [layout]="layout()"><ion-icon name="speedometer-outline" /><ion-label>Dashboard</ion-label></ion-tab-button>
         <ion-tab-button tab="works" [layout]="layout()"><ion-icon name="list-outline" /><ion-label>Daily works</ion-label></ion-tab-button>

@@ -67,7 +67,7 @@ ion-tab-bar.wide ion-tab-button { flex: 0 0 auto; min-width: 140px; }
 ion-tab-bar.wide ion-tab-button ion-label { font-size: 0.9rem; }
 ion-tab-bar.wide ion-tab-button ion-icon { font-size: 20px; margin-inline-end: 8px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--ion-color-primary); margin-right: 24px; }
-.brand ion-icon { font-size: 22px; }
+.brand img { width: 26px; height: 26px; display: block; }
 
 /* ---- month nav ---- */
 .month-nav { display: flex; align-items: center; }
